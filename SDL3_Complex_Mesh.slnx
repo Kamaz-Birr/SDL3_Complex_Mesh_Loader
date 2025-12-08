@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="SDL3_Complex_Mesh.vcxproj" Id="714ebeb0-6305-4640-be08-4c87a541362d" />
+</Solution>
