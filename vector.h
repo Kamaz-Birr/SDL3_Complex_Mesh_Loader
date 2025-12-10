@@ -22,6 +22,7 @@ Vector2D vector2d_add(Vector2D v1, Vector2D v2);
 Vector2D vector2d_subtract(Vector2D v1, Vector2D v2);
 Vector2D vector2d_scale(Vector2D v, float scale_factor);
 float vector2d_dot_product(Vector2D v1, Vector2D v2);
+void normalize_vector2d(Vector2D* v);
 Vector2D project(Vector3D point3D);
 Vector2D project_flatten(Vector3D point3D);
 
@@ -33,6 +34,7 @@ Vector3D vector3d_subtract(Vector3D v1, Vector3D v2);
 Vector3D vector3d_scale(Vector3D v, float scale_factor);
 Vector3D vector3d_cross_product(Vector3D v1, Vector3D v2);
 float vector3d_dot_product(Vector3D v1, Vector3D v2);
+void normalize_vector3d(Vector3D* v);
 Vector3D vector3d_rotate_x(Vector3D v, float angle);
 Vector3D vector3d_rotate_y(Vector3D v, float angle);
 Vector3D vector3d_rotate_z(Vector3D v, float angle);

@@ -79,9 +79,12 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 
 		Vector3D vector_ab = vector3d_subtract(vector_b, vector_a); // Find the vector from A to B (B - A)
 		Vector3D vector_ac = vector3d_subtract(vector_c, vector_a); // Find the vector from A to C (C - A)
+		normalize_vector3d(&vector_ab); // Normalize vector AB
+		normalize_vector3d(&vector_ac); // Normalize vector AC
 
 		// Calculate the normal vector via the cross product of AB and AC
 		Vector3D normal_vector = vector3d_cross_product(vector_ab, vector_ac);
+		normalize_vector3d(&normal_vector); // Normalize the normal vector
 
 		// Calculate the vector from the camera to vertex A
 		Vector3D camera_ray = vector3d_subtract(camera_pos, vector_a); // Swapping these changes the direction of the vector (culling)

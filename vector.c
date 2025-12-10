@@ -39,6 +39,14 @@ float vector2d_dot_product(Vector2D v1, Vector2D v2) {
 	return v1.x * v2.x + v1.y * v2.y;
 }
 
+void normalize_vector2d(Vector2D* v) {
+	float mag = sqrtf(v->x * v->x + v->y * v->y);
+	if (mag != 0) {
+		v->x /= mag;
+		v->y /= mag;
+	}
+}
+
 Vector2D project(Vector3D point3D) {
 	// Simple perspective projection
 	Vector2D point2D;
@@ -102,6 +110,15 @@ Vector3D vector3d_cross_product(Vector3D v1, Vector3D v2) {
 
 float vector3d_dot_product(Vector3D v1, Vector3D v2) {
 	return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+}
+
+void normalize_vector3d(Vector3D* v) {
+	float mag = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
+	if (mag != 0) {
+		v->x /= mag;
+		v->y /= mag;
+		v->z /= mag;
+	}
 }
 
 Vector3D vector3d_rotate_x(Vector3D v, float angle) {
