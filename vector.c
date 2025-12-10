@@ -5,7 +5,39 @@
 
 float scale_factor = 512.0f;
 
-Vector3D camera_pos = { 0.0f, 0.0f, -3.0f };
+Vector3D camera_pos = { 0.0f, 0.0f, 0.0f };
+
+
+// Vector2D operations
+
+float vector2d_magnitude(Vector2D v) {
+	return sqrtf(v.x * v.x + v.y * v.y);
+}
+
+Vector2D vector2d_add(Vector2D v1, Vector2D v2) {
+	Vector2D result;
+	result.x = v1.x + v2.x;
+	result.y = v1.y + v2.y;
+	return result;
+}
+
+Vector2D vector2d_subtract(Vector2D v1, Vector2D v2) {
+	Vector2D result;
+	result.x = v1.x - v2.x;
+	result.y = v1.y - v2.y;
+	return result;
+}
+
+Vector2D vector2d_scale(Vector2D v, float scale_factor) {
+	Vector2D result;
+	result.x = v.x * scale_factor;
+	result.y = v.y * scale_factor;
+	return result;
+}
+
+float vector2d_dot_product(Vector2D v1, Vector2D v2) {
+	return v1.x * v2.x + v1.y * v2.y;
+}
 
 Vector2D project(Vector3D point3D) {
 	// Simple perspective projection
@@ -27,6 +59,49 @@ Vector2D project_flatten(Vector3D point3D) {
 	point2D.y = (rotated_point.y * scale_factor) / point3D.z;
 
 	return point2D;
+}
+
+
+// Vector3D operations
+
+float vector3d_magnitude(Vector3D v) {
+	return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+Vector3D vector3d_add(Vector3D v1, Vector3D v2) {
+	Vector3D result;
+	result.x = v1.x + v2.x;
+	result.y = v1.y + v2.y;
+	result.z = v1.z + v2.z;
+	return result;
+}
+
+Vector3D vector3d_subtract(Vector3D v1, Vector3D v2) {
+	Vector3D result;
+	result.x = v1.x - v2.x;
+	result.y = v1.y - v2.y;
+	result.z = v1.z - v2.z;
+	return result;
+}
+
+Vector3D vector3d_scale(Vector3D v, float scale_factor) {
+	Vector3D result;
+	result.x = v.x * scale_factor;
+	result.y = v.y * scale_factor;
+	result.z = v.z * scale_factor;
+	return result;
+}
+
+Vector3D vector3d_cross_product(Vector3D v1, Vector3D v2) {
+	Vector3D result;
+	result.x = v1.y * v2.z - v1.z * v2.y;
+	result.y = v1.z * v2.x - v1.x * v2.z;
+	result.z = v1.x * v2.y - v1.y * v2.x;
+	return result;
+}
+
+float vector3d_dot_product(Vector3D v1, Vector3D v2) {
+	return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
 }
 
 Vector3D vector3d_rotate_x(Vector3D v, float angle) {

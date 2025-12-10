@@ -10,7 +10,7 @@ void setup(void) {
 	// Create the texture that we will use to render the pixel buffer to the screen
 	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, window_width, window_height);
 
-	load_obj_file_data("assets/f22.obj");
+	load_obj_file_data("assets/cube.obj");
 
 	// Populate the triangle mesh array with vertex information
 	triangle_count = array_length(mesh_data.faces);

@@ -54,33 +54,60 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 		v1 = vector3d_rotate_x(v1, mesh_data.rotation.x);
 		v1 = vector3d_rotate_y(v1, mesh_data.rotation.y);
 		v1 = vector3d_rotate_z(v1, mesh_data.rotation.z);
-		v1.z -= camera_pos.z; // Adjust for camera position
+		v1.z += 3; // Adjust for camera position
 		v2 = vector3d_rotate_x(v2, mesh_data.rotation.x);
 		v2 = vector3d_rotate_y(v2, mesh_data.rotation.y);
 		v2 = vector3d_rotate_z(v2, mesh_data.rotation.z);
-		v2.z -= camera_pos.z; // Adjust for camera position
+		v2.z += 3; // Adjust for camera position
 		v3 = vector3d_rotate_x(v3, mesh_data.rotation.x);
 		v3 = vector3d_rotate_y(v3, mesh_data.rotation.y);
 		v3 = vector3d_rotate_z(v3, mesh_data.rotation.z);
-		v3.z -= camera_pos.z; // Adjust for camera position
-		// Project the 3D points to 2D
-		Vector2D p1 = project(v1);
-		Vector2D p2 = project(v2);
-		Vector2D p3 = project(v3);
-		// Offset to center of screen
-		p1.x += window_width / 2;
-		p1.y += window_height / 2;
-		p2.x += window_width / 2;
-		p2.y += window_height / 2;
-		p3.x += window_width / 2;
-		p3.y += window_height / 2;
+		v3.z += 3; // Adjust for camera position
 
-		// Draw the triangle vertices
-		draw_rectangle((int)p1.x, (int)p1.y, 4, 4, 0xFFFFFF00);
-		draw_rectangle((int)p2.x, (int)p2.y, 4, 4, 0xFFFFFF00);
-		draw_rectangle((int)p3.x, (int)p3.y, 4, 4, 0xFFFFFF00);
+		// Create an array for the transformed vertices to test back-face culling
+		Vector3D transformed_vertices[3] = { v1, v2, v3 };
+
+
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		// Check if the triangle is visible (back-face culling)
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		//
+		// A, B, C are the triangle vertices in 3D space for clockwise position monitoring
+		Vector3D vector_a = transformed_vertices[0]; /*		A		*/
+		Vector3D vector_b = transformed_vertices[1]; /*	  /   \		*/
+		Vector3D vector_c = transformed_vertices[2]; /*	 C-----B	*/
+
+		Vector3D vector_ab = vector3d_subtract(vector_b, vector_a); // Find the vector from A to B (B - A)
+		Vector3D vector_ac = vector3d_subtract(vector_c, vector_a); // Find the vector from A to C (C - A)
+
+		// Calculate the normal vector via the cross product of AB and AC
+		Vector3D normal_vector = vector3d_cross_product(vector_ab, vector_ac);
+
+		// Calculate the vector from the camera to vertex A
+		Vector3D camera_ray = vector3d_subtract(camera_pos, vector_a); // Swapping these changes the direction of the vector (culling)
+
+		// If the dot product of the normal vector and the camera ray is less than 0, bypass drawing this triangle
+		if (vector3d_dot_product(normal_vector, camera_ray) < 0) {
+			continue; // Skip this triangle as it is not visible
+		}
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		// Project the 3D points to 2D
+		Vector2D projected_points[3];
+		for (int j = 0; j < 3; j++) {
+			Vector2D projected_point = project(transformed_vertices[j]);
+
+			// Scale and translate the projected point to middle of the screen
+			projected_point.x += window_width / 2;
+			projected_point.y += window_height / 2;
+
+			// Draw the triangle vertices and save the projected points
+			draw_rectangle((int)projected_point.x, (int)projected_point.y, 4, 4, 0xFFFFFF00);
+			projected_points[j] = projected_point;
+		}
+
 		// Draw the triangles
-		draw_triangle(p1, p2, p3, 0xFF00FF00);
+		draw_triangle(projected_points[0], projected_points[1], projected_points[2], 0xFF00FF00);
 	}
 
 	draw_bg_points(0xFFCCCCCC); // ARGB format
