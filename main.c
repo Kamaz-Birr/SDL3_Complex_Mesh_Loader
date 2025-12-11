@@ -9,6 +9,7 @@
 #include "vector.h"
 #include "mesh.h"
 #include "setup.h"
+#include "triangle.h"
 
 
 // Initialize SDL and create a window
@@ -40,6 +41,10 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 	SDL_RenderClear(renderer);
 
 	// Draw here
+	
+	// Draw background points
+	draw_bg_points(0xFFCCCCCC); // ARGB format
+
 	// Loop all tringle faces
 	mesh_data.rotation.x += 0.01f;
 	mesh_data.rotation.y += 0.01f;
@@ -109,11 +114,16 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 			projected_points[j] = projected_point;
 		}
 
-		// Draw the triangles
-		draw_triangle(projected_points[0], projected_points[1], projected_points[2], 0xFF00FF00);
+		// Draw the filled triangles
+		draw_filled_triangle((int)projected_points[0].x, (int)projected_points[0].y,
+			(int)projected_points[1].x, (int)projected_points[1].y,
+			(int)projected_points[2].x, (int)projected_points[2].y,
+			0xFF628141);
+
+		// Draw the triangle outline (wireframe)
+		draw_triangle(projected_points[0], projected_points[1], projected_points[2], 0xFFEBD5AB);
 	}
 
-	draw_bg_points(0xFFCCCCCC); // ARGB format
 	render_pixel_buffer();
 	clear_pixel_buffer(0xFF000000); // ARGB format
 
