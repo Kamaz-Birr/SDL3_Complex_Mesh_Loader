@@ -72,33 +72,35 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 		// Create an array for the transformed vertices to test back-face culling
 		Vector3D transformed_vertices[3] = { v1, v2, v3 };
 
+		if (cull_method == CULL_BACKFACE)
+		{
+			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			// Check if the triangle is visible (back-face culling)
+			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			//
+			// A, B, C are the triangle vertices in 3D space for clockwise position monitoring
+			Vector3D vector_a = transformed_vertices[0]; /*		A		*/
+			Vector3D vector_b = transformed_vertices[1]; /*	  /   \		*/
+			Vector3D vector_c = transformed_vertices[2]; /*	 C-----B	*/
 
-		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		// Check if the triangle is visible (back-face culling)
-		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		//
-		// A, B, C are the triangle vertices in 3D space for clockwise position monitoring
-		Vector3D vector_a = transformed_vertices[0]; /*		A		*/
-		Vector3D vector_b = transformed_vertices[1]; /*	  /   \		*/
-		Vector3D vector_c = transformed_vertices[2]; /*	 C-----B	*/
+			Vector3D vector_ab = vector3d_subtract(vector_b, vector_a); // Find the vector from A to B (B - A)
+			Vector3D vector_ac = vector3d_subtract(vector_c, vector_a); // Find the vector from A to C (C - A)
+			normalize_vector3d(&vector_ab); // Normalize vector AB
+			normalize_vector3d(&vector_ac); // Normalize vector AC
 
-		Vector3D vector_ab = vector3d_subtract(vector_b, vector_a); // Find the vector from A to B (B - A)
-		Vector3D vector_ac = vector3d_subtract(vector_c, vector_a); // Find the vector from A to C (C - A)
-		normalize_vector3d(&vector_ab); // Normalize vector AB
-		normalize_vector3d(&vector_ac); // Normalize vector AC
+			// Calculate the normal vector via the cross product of AB and AC
+			Vector3D normal_vector = vector3d_cross_product(vector_ab, vector_ac);
+			normalize_vector3d(&normal_vector); // Normalize the normal vector
 
-		// Calculate the normal vector via the cross product of AB and AC
-		Vector3D normal_vector = vector3d_cross_product(vector_ab, vector_ac);
-		normalize_vector3d(&normal_vector); // Normalize the normal vector
+			// Calculate the vector from the camera to vertex A
+			Vector3D camera_ray = vector3d_subtract(camera_pos, vector_a); // Swapping these changes the direction of the vector (culling)
 
-		// Calculate the vector from the camera to vertex A
-		Vector3D camera_ray = vector3d_subtract(camera_pos, vector_a); // Swapping these changes the direction of the vector (culling)
-
-		// If the dot product of the normal vector and the camera ray is less than 0, bypass drawing this triangle
-		if (vector3d_dot_product(normal_vector, camera_ray) < 0) {
-			continue; // Skip this triangle as it is not visible
+			// If the dot product of the normal vector and the camera ray is less than 0, bypass drawing this triangle
+			if (vector3d_dot_product(normal_vector, camera_ray) < 0) {
+				continue; // Skip this triangle as it is not visible
+			}
+			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		}
-		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 		// Project the 3D points to 2D
 		Vector2D projected_points[3];
@@ -110,18 +112,27 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 			projected_point.y += window_height / 2;
 
 			// Draw the triangle vertices and save the projected points
-			draw_rectangle((int)projected_point.x, (int)projected_point.y, 4, 4, 0xFFFFFF00);
+			if (render_method == RENDER_WIREFRAME_VERTEX) {
+				draw_rectangle((int)projected_point.x, (int)projected_point.y, 4, 4, 0xFFFFFF00);
+			}
 			projected_points[j] = projected_point;
 		}
 
-		// Draw the filled triangles
-		draw_filled_triangle((int)projected_points[0].x, (int)projected_points[0].y,
-			(int)projected_points[1].x, (int)projected_points[1].y,
-			(int)projected_points[2].x, (int)projected_points[2].y,
-			0xFF628141);
+		if (render_method == RENDER_FILLED_TRIANGLE || render_method == RENDER_FILLED_TRIANGLE_WIREFRAME) {
+			// Draw the filled triangles
+			draw_filled_triangle(
+				(int)projected_points[0].x, (int)projected_points[0].y,
+				(int)projected_points[1].x, (int)projected_points[1].y,
+				(int)projected_points[2].x, (int)projected_points[2].y,
+				0xFF628141);
+		}
 
-		// Draw the triangle outline (wireframe)
-		draw_triangle(projected_points[0], projected_points[1], projected_points[2], 0xFFEBD5AB);
+		if (render_method == RENDER_WIREFRAME || render_method == RENDER_WIREFRAME_VERTEX || render_method == RENDER_FILLED_TRIANGLE_WIREFRAME) {
+			// Draw the triangle outline (wireframe)
+			draw_triangle(projected_points[0], projected_points[1], projected_points[2], 0xFFEBD5AB);
+		}
+
+		
 	}
 
 	render_pixel_buffer();
@@ -140,6 +151,24 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event) {
 	case SDL_EVENT_KEY_DOWN:
 		if (event->key.key == SDLK_ESCAPE) {
 			return SDL_APP_SUCCESS;
+		}
+		if (event->key.key == SDLK_1) {
+			render_method = RENDER_WIREFRAME_VERTEX;
+		}
+		if (event->key.key == SDLK_2) {
+			render_method = RENDER_WIREFRAME;
+		}
+		if (event->key.key == SDLK_3) {
+			render_method = RENDER_FILLED_TRIANGLE;
+		}
+		if (event->key.key == SDLK_4) {
+			render_method = RENDER_FILLED_TRIANGLE_WIREFRAME;
+		}
+		if (event->key.key == SDLK_C) {
+			cull_method = CULL_BACKFACE;
+		}
+		if (event->key.key == SDLK_V) {
+			cull_method = CULL_NONE;
 		}
 	default:
 		break;

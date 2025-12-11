@@ -9,6 +9,18 @@
 
 #include "vector.h"
 
+enum cull_method {
+	CULL_NONE,
+	CULL_BACKFACE
+} cull_method;
+
+enum render_method {
+	RENDER_WIREFRAME,
+	RENDER_WIREFRAME_VERTEX,
+	RENDER_FILLED_TRIANGLE,
+	RENDER_FILLED_TRIANGLE_WIREFRAME
+} render_method;
+
 extern SDL_Window* window;
 extern SDL_Renderer* renderer;
 extern SDL_Texture* texture;

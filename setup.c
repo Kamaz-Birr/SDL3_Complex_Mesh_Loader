@@ -5,7 +5,13 @@ int triangle_count = 0;
 
 void setup(void) {
 	// Any setup code can go here
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 	pixel_buffer = (uint32_t*)SDL_malloc(window_width * window_height * sizeof(uint32_t));
+
+	// Initialise render mode and triangle culling mode
+	render_method = RENDER_WIREFRAME;
+	cull_method = CULL_BACKFACE;
 
 	// Create the texture that we will use to render the pixel buffer to the screen
 	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, window_width, window_height);
