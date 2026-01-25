@@ -5,9 +5,11 @@
 #include "d_array.h"
 
 typedef struct {
-	Vector3D* vertices; // Dynamic array of vertices
-	TriangleFace* faces; // Dynamic array of faces
-	Vector3D rotation; // Rotation of the mesh with x, y and z values
+	Vector3D* vertices;		// Dynamic array of vertices
+	TriangleFace* faces;	// Dynamic array of faces
+	Vector3D rotation;		// Rotation the mesh with x, y and z values
+	Vector3D scale;			// Scale the mesh with x, y and z values
+	Vector3D translation;	// Translate the mesh with x, y and z values
 } Mesh;
 
 extern Mesh mesh_data;

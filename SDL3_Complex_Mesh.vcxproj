@@ -136,6 +136,7 @@
     <ClCompile Include="display.c" />
     <ClCompile Include="d_array.c" />
     <ClCompile Include="main.c" />
+    <ClCompile Include="matrix.c" />
     <ClCompile Include="mesh.c" />
     <ClCompile Include="setup.c" />
     <ClCompile Include="triangle.c" />
@@ -144,6 +145,7 @@
   <ItemGroup>
     <ClInclude Include="display.h" />
     <ClInclude Include="d_array.h" />
+    <ClInclude Include="matrix.h" />
     <ClInclude Include="mesh.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="setup.h" />

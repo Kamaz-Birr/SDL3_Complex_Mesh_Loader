@@ -8,7 +8,7 @@ float scale_factor = 512.0f;
 Vector3D camera_pos = { 0.0f, 0.0f, 0.0f };
 
 
-// Vector2D operations
+// Vector2D operations //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 float vector2d_magnitude(Vector2D v) {
 	return sqrtf(v.x * v.x + v.y * v.y);
@@ -70,7 +70,7 @@ Vector2D project_flatten(Vector3D point3D) {
 }
 
 
-// Vector3D operations
+// Vector3D operations ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 float vector3d_magnitude(Vector3D v) {
 	return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
@@ -141,6 +141,25 @@ Vector3D vector3d_rotate_z(Vector3D v, float angle) {
 	Vector3D result;
 	result.x = v.x * cosf(angle) - v.y * sinf(angle);
 	result.y = v.x * sinf(angle) + v.y * cosf(angle);
+	result.z = v.z;
+	return result;
+}
+
+// Vector4D operations ///////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+Vector4D convert_from_vector3d(Vector3D v) {
+	Vector4D result;
+	result.x = v.x;
+	result.y = v.y;
+	result.z = v.z;
+	result.w = 1.0f; // Homogeneous coordinate
+	return result;
+}
+
+Vector3D convert_to_vector3d(Vector4D v) {
+	Vector3D result;
+	result.x = v.x;
+	result.y = v.y;
 	result.z = v.z;
 	return result;
 }

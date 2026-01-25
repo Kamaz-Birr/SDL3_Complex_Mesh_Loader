@@ -13,6 +13,10 @@ typedef struct {
 	float z;
 } Vector3D;
 
+typedef struct {
+	float x, y, z, w;
+} Vector4D;
+
 Vector3D camera_pos;
 
 // Vector2D operations
@@ -38,3 +42,7 @@ void normalize_vector3d(Vector3D* v);
 Vector3D vector3d_rotate_x(Vector3D v, float angle);
 Vector3D vector3d_rotate_y(Vector3D v, float angle);
 Vector3D vector3d_rotate_z(Vector3D v, float angle);
+
+// Vector4D operations
+Vector4D convert_from_vector3d(Vector3D v);
+Vector3D convert_to_vector3d(Vector4D v);

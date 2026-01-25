@@ -10,6 +10,7 @@
 #include "mesh.h"
 #include "setup.h"
 #include "triangle.h"
+#include "matrix.h"
 
 
 // Initialize SDL and create a window
@@ -46,31 +47,59 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 	draw_bg_points(0xFFCCCCCC); // ARGB format
 
 	// Loop all tringle faces
+
+	// Update mesh rotation and scale
 	mesh_data.rotation.x += 0.01f;
 	mesh_data.rotation.y += 0.01f;
 	mesh_data.rotation.z += 0.01f;
+	mesh_data.scale.x += 0.002f;
+	mesh_data.scale.y += 0.001f;
+
+	// Create a scale matrix and apply to all vertices
+	Matrix4x4 scale_matrix = matrix4x4_scale(mesh_data.scale.x, mesh_data.scale.y, mesh_data.scale.z);
+
 	int number_of_faces = triangle_count;
 	for (int i = 0; i < number_of_faces; i++) {
-		// Rotate the vertices
-		Vector3D v1 = triangle_renders[i].points[0];
-		Vector3D v2 = triangle_renders[i].points[1];
-		Vector3D v3 = triangle_renders[i].points[2];
+		//// Rotate the vertices
+		//Vector3D v1 = triangle_renders[i].points[0];
+		//Vector3D v2 = triangle_renders[i].points[1];
+		//Vector3D v3 = triangle_renders[i].points[2];
 
-		v1 = vector3d_rotate_x(v1, mesh_data.rotation.x);
-		v1 = vector3d_rotate_y(v1, mesh_data.rotation.y);
-		v1 = vector3d_rotate_z(v1, mesh_data.rotation.z);
-		v1.z += 3; // Adjust for camera position
-		v2 = vector3d_rotate_x(v2, mesh_data.rotation.x);
-		v2 = vector3d_rotate_y(v2, mesh_data.rotation.y);
-		v2 = vector3d_rotate_z(v2, mesh_data.rotation.z);
-		v2.z += 3; // Adjust for camera position
-		v3 = vector3d_rotate_x(v3, mesh_data.rotation.x);
-		v3 = vector3d_rotate_y(v3, mesh_data.rotation.y);
-		v3 = vector3d_rotate_z(v3, mesh_data.rotation.z);
-		v3.z += 3; // Adjust for camera position
+		//// Using 'manual' rotation and translation for each vertex with vector functions
+		//v1 = vector3d_rotate_x(v1, mesh_data.rotation.x);
+		//v1 = vector3d_rotate_y(v1, mesh_data.rotation.y);
+		//v1 = vector3d_rotate_z(v1, mesh_data.rotation.z);
+		//v1.z += 3; // Adjust for camera position
+		//v2 = vector3d_rotate_x(v2, mesh_data.rotation.x);
+		//v2 = vector3d_rotate_y(v2, mesh_data.rotation.y);
+		//v2 = vector3d_rotate_z(v2, mesh_data.rotation.z);
+		//v2.z += 3; // Adjust for camera position
+		//v3 = vector3d_rotate_x(v3, mesh_data.rotation.x);
+		//v3 = vector3d_rotate_y(v3, mesh_data.rotation.y);
+		//v3 = vector3d_rotate_z(v3, mesh_data.rotation.z);
+		//v3.z += 3; // Adjust for camera position
 
-		// Create an array for the transformed vertices to test back-face culling
-		Vector3D transformed_vertices[3] = { v1, v2, v3 };
+		// Using matrix multiplication for transformations
+		Vector4D v1_4d = convert_from_vector3d(triangle_renders[i].points[0]);
+		Vector4D v2_4d = convert_from_vector3d(triangle_renders[i].points[1]);
+		Vector4D v3_4d = convert_from_vector3d(triangle_renders[i].points[2]);
+
+		v1_4d = matrix4x4_multiply_vector4d(scale_matrix, v1_4d);
+		v1_4d.z += 3.0f; // Adjust for camera position
+		v2_4d = matrix4x4_multiply_vector4d(scale_matrix, v2_4d);
+		v2_4d.z += 3.0f; // Adjust for camera position
+		v3_4d = matrix4x4_multiply_vector4d(scale_matrix, v3_4d);
+		v3_4d.z += 3.0f; // Adjust for camera position
+
+		//// Create an array for the transformed vertices to test back-face culling
+		//Vector3D transformed_vertices[3] = { v1, v2, v3 };
+
+		// Convert back to Vector3D and put in the transformed_vertices array for culling and projection
+		Vector3D transformed_vertices[3] = {
+			convert_to_vector3d(v1_4d),
+			convert_to_vector3d(v2_4d),
+			convert_to_vector3d(v3_4d)
+		};
 
 		if (cull_method == CULL_BACKFACE)
 		{
