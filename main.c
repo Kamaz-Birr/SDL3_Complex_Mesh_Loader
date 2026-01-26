@@ -54,9 +54,15 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 	mesh_data.rotation.z += 0.01f;
 	mesh_data.scale.x += 0.002f;
 	mesh_data.scale.y += 0.001f;
+	mesh_data.translation.x += 0.01f;
+	mesh_data.translation.z = 3.0f; // Move the mesh away from the camera over time
 
-	// Create a scale matrix and apply to all vertices
+	// Create a scale, rotation and translation matrix and apply to all vertices
 	Matrix4x4 scale_matrix = matrix4x4_scale(mesh_data.scale.x, mesh_data.scale.y, mesh_data.scale.z);
+	Matrix4x4 translation_matrix = matrix4x4_translate(mesh_data.translation.x, mesh_data.translation.y, mesh_data.translation.z);
+	Matrix4x4 rotation_x_matrix = matrix4x4_rotate_x(mesh_data.rotation.x);
+	Matrix4x4 rotation_y_matrix = matrix4x4_rotate_y(mesh_data.rotation.y);
+	Matrix4x4 rotation_z_matrix = matrix4x4_rotate_z(mesh_data.rotation.z);
 
 	int number_of_faces = triangle_count;
 	for (int i = 0; i < number_of_faces; i++) {
@@ -84,11 +90,24 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 		Vector4D v2_4d = convert_from_vector3d(triangle_renders[i].points[1]);
 		Vector4D v3_4d = convert_from_vector3d(triangle_renders[i].points[2]);
 
+		// Note that the order of matrix multiplication is important - SCALE -> ROTATE X -> ROTATE Y -> ROTATE Z -> TRANSLATE
 		v1_4d = matrix4x4_multiply_vector4d(scale_matrix, v1_4d);
+		v1_4d = matrix4x4_multiply_vector4d(rotation_x_matrix, v1_4d);
+		v1_4d = matrix4x4_multiply_vector4d(rotation_y_matrix, v1_4d);
+		v1_4d = matrix4x4_multiply_vector4d(rotation_z_matrix, v1_4d);
+		v1_4d = matrix4x4_multiply_vector4d(translation_matrix, v1_4d);
 		v1_4d.z += 3.0f; // Adjust for camera position
 		v2_4d = matrix4x4_multiply_vector4d(scale_matrix, v2_4d);
+		v2_4d = matrix4x4_multiply_vector4d(rotation_x_matrix, v2_4d);
+		v2_4d = matrix4x4_multiply_vector4d(rotation_y_matrix, v2_4d);
+		v2_4d = matrix4x4_multiply_vector4d(rotation_z_matrix, v2_4d);
+		v2_4d = matrix4x4_multiply_vector4d(translation_matrix, v2_4d);
 		v2_4d.z += 3.0f; // Adjust for camera position
 		v3_4d = matrix4x4_multiply_vector4d(scale_matrix, v3_4d);
+		v3_4d = matrix4x4_multiply_vector4d(rotation_x_matrix, v3_4d);
+		v3_4d = matrix4x4_multiply_vector4d(rotation_y_matrix, v3_4d);
+		v3_4d = matrix4x4_multiply_vector4d(rotation_z_matrix, v3_4d);
+		v3_4d = matrix4x4_multiply_vector4d(translation_matrix, v3_4d);
 		v3_4d.z += 3.0f; // Adjust for camera position
 
 		//// Create an array for the transformed vertices to test back-face culling

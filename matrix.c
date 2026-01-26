@@ -1,3 +1,4 @@
+#include <math.h>
 #include "matrix.h"
 
 Matrix4x4 matrix4x4_identity(void) {
@@ -30,6 +31,57 @@ Matrix4x4 matrix4x4_scale(float sx, float sy, float sz) {
 	matrix.m[0][0] = sx;
 	matrix.m[1][1] = sy;
 	matrix.m[2][2] = sz;
+	return matrix;
+}
+
+Matrix4x4 matrix4x4_translate(float tx, float ty, float tz) {
+	// | 1 0 0 tx |
+	// | 0 1 0 ty |
+	// | 0 0 1 tz |
+	// | 0 0 0 1  |
+	Matrix4x4 matrix = matrix4x4_identity();
+	matrix.m[0][3] = tx;
+	matrix.m[1][3] = ty;
+	matrix.m[2][3] = tz;
+	return matrix;
+}
+
+Matrix4x4 matrix4x4_rotate_x(float angle) {
+	// | 1      0           0        0 |
+	// | 0   cos(angle)  -sin(angle) 0 |
+	// | 0   sin(angle)   cos(angle) 0 |
+	// | 0      0           0        1 |
+	Matrix4x4 matrix = matrix4x4_identity();
+	matrix.m[1][1] = cosf(angle);
+	matrix.m[1][2] = -sinf(angle);
+	matrix.m[2][1] = sinf(angle);
+	matrix.m[2][2] = cosf(angle);
+	return matrix;
+}
+
+Matrix4x4 matrix4x4_rotate_y(float angle) {
+	// | cos(angle)  0  sin(angle) 0 |
+	// |     0       1      0      0 |
+	// | -sin(angle) 0  cos(angle) 0 |
+	// |     0       0      0      1 |
+	Matrix4x4 matrix = matrix4x4_identity();
+	matrix.m[0][0] = cosf(angle);
+	matrix.m[0][2] = sinf(angle);
+	matrix.m[2][0] = -sinf(angle);
+	matrix.m[2][2] = cosf(angle);
+	return matrix;
+}
+
+Matrix4x4 matrix4x4_rotate_z(float angle) {
+	// | cos(angle) -sin(angle) 0	0 |
+	// | sin(angle)  cos(angle) 0	0 |
+	// |     0           0      1	0 |
+	// |     0           0      0	1 |
+	Matrix4x4 matrix = matrix4x4_identity();
+	matrix.m[0][0] = cosf(angle);
+	matrix.m[0][1] = -sinf(angle);
+	matrix.m[1][0] = sinf(angle);
+	matrix.m[1][1] = cosf(angle);
 	return matrix;
 }
 
