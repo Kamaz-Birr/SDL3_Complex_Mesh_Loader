@@ -1,7 +1,10 @@
+#include <math.h>
 #include "setup.h"
 
 TriangleRender* triangle_renders = NULL;
 int triangle_count = 0;
+const float PI = 3.1415927f;
+Matrix4x4 projection_matrix = { {{0.0f}} };
 
 void setup(void) {
 	// Any setup code can go here
@@ -36,4 +39,11 @@ void setup(void) {
 		triangle_renders[i].points[1] = face_vertices[1];
 		triangle_renders[i].points[2] = face_vertices[2];
 	}
+
+	// Initialise the perspective projection matrix
+	float fov = PI / 3.0f; // 60 degrees field of view in radians
+	float aspect_ratio = (float)window_width / (float)window_height;
+	float znear = 0.1f;
+	float zfar = 1000.0f;
+	projection_matrix = matrix4x4_perspective(fov, aspect_ratio, znear, zfar);
 }

@@ -50,11 +50,11 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 
 	// Update mesh rotation and scale
 	mesh_data.rotation.x += 0.01f;
-	mesh_data.rotation.y += 0.01f;
-	mesh_data.rotation.z += 0.01f;
-	mesh_data.scale.x += 0.002f;
-	mesh_data.scale.y += 0.001f;
-	mesh_data.translation.x += 0.01f;
+	// mesh_data.rotation.y += 0.01f;
+	// mesh_data.rotation.z += 0.01f;
+	// mesh_data.scale.x += 0.002f;
+	// mesh_data.scale.y += 0.001f;
+	// mesh_data.translation.x += 0.01f;
 	mesh_data.translation.z = 3.0f; // Move the mesh away from the camera over time
 
 	// Create a scale, rotation and translation matrix and apply to all vertices
@@ -151,13 +151,24 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 		}
 
 		// Project the 3D points to 2D
-		Vector2D projected_points[3];
-		for (int j = 0; j < 3; j++) {
-			Vector2D projected_point = project(transformed_vertices[j]);
+		// Vector2D projected_points[3];
 
-			// Scale and translate the projected point to middle of the screen
-			projected_point.x += window_width / 2;
-			projected_point.y += window_height / 2;
+		// Project each vertex with Vector4D
+		Vector4D projected_points[3];
+		for (int j = 0; j < 3; j++) {
+			// Original projection method
+			// Vector2D projected_point = project(transformed_vertices[j]);
+
+			// Using projection matrix for perspective divide
+			Vector4D projected_point = matrix4x4_multiply_projection(projection_matrix, convert_from_vector3d(transformed_vertices[j]));
+
+			// Scale the projected point in the view. SCALE FIRST BEFORE TRANSLATION
+			projected_point.x *= window_width / 2.0;
+			projected_point.y *= window_height / 2.0;
+
+			// Translate the projected point to middle of the screen
+			projected_point.x += window_width / 2.0;
+			projected_point.y += window_height / 2.0;
 
 			// Draw the triangle vertices and save the projected points
 			if (render_method == RENDER_WIREFRAME_VERTEX) {
@@ -177,7 +188,9 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 
 		if (render_method == RENDER_WIREFRAME || render_method == RENDER_WIREFRAME_VERTEX || render_method == RENDER_FILLED_TRIANGLE_WIREFRAME) {
 			// Draw the triangle outline (wireframe)
-			draw_triangle(projected_points[0], projected_points[1], projected_points[2], 0xFFEBD5AB);
+			// draw_triangle(projected_points[0], projected_points[1], projected_points[2], 0xFFEBD5AB);
+
+			draw_triangle(convert_to_vector2d(projected_points[0]), convert_to_vector2d(projected_points[1]), convert_to_vector2d(projected_points[2]), 0xFFEBD5AB);
 		}
 
 		

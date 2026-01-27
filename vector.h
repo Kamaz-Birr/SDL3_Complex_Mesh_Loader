@@ -46,3 +46,4 @@ Vector3D vector3d_rotate_z(Vector3D v, float angle);
 // Vector4D operations
 Vector4D convert_from_vector3d(Vector3D v);
 Vector3D convert_to_vector3d(Vector4D v);
+Vector2D convert_to_vector2d(Vector4D v);

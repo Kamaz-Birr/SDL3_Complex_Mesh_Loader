@@ -163,3 +163,10 @@ Vector3D convert_to_vector3d(Vector4D v) {
 	result.z = v.z;
 	return result;
 }
+
+Vector2D convert_to_vector2d(Vector4D v) {
+	Vector2D result;
+	result.x = v.x;
+	result.y = v.y;
+	return result;
+}
