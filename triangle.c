@@ -1,5 +1,6 @@
 #include "triangle.h"
 #include "display.h"
+#include "mesh.h"
 
 void int_swap(int* a, int* b) {
 	int tmp = *a;
@@ -75,7 +76,7 @@ void fill_flat_top_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint
 	}
 }
 
-void draw_filled_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32_t color) {
+void draw_filled_triangle(int x0, int y0, int x1, int y1, int x2, int y2, int argc, ...) {
 
 	////////////////////////////////////////////////////////////////////////////////////////////////
 	// Draw a filled triangle with the flat-top/flat-bottom method
@@ -99,6 +100,18 @@ void draw_filled_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32
 	//                               (x2,y2)
 	//
 	////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/* Varargs handling:
+	   - argc == 1 : caller supplied a uint32_t color (read from varargs)
+	   - otherwise  : use fallback color (white)
+	*/
+	uint32_t color = mesh_data.faces[0].color; // default to first triangle face color
+	if (argc == 1) {
+		va_list ap;
+		va_start(ap, argc);
+		color = (uint32_t)va_arg(ap, unsigned int); // promote uint32_t to unsigned int in varargs
+		va_end(ap);
+	}
 
 	// Sort the vertices by ascending y-coordinates. (y0 < y1 < y2)
 	if (y0 > y1) {

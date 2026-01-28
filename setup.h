@@ -8,6 +8,7 @@
 #include "matrix.h"
 
 extern TriangleRender* triangle_renders;
+extern Triangle_t* triangles_to_render;
 extern int triangle_count;
 extern const float PI;
 extern Matrix4x4 projection_matrix;

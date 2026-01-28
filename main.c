@@ -11,6 +11,7 @@
 #include "setup.h"
 #include "triangle.h"
 #include "matrix.h"
+#include "light.h"
 
 
 // Initialize SDL and create a window
@@ -49,13 +50,13 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 	// Loop all tringle faces
 
 	// Update mesh rotation and scale
-	mesh_data.rotation.x += 0.01f;
-	// mesh_data.rotation.y += 0.01f;
-	// mesh_data.rotation.z += 0.01f;
+	mesh_data.rotation.x += 0.005f;
+	mesh_data.rotation.y += 0.01f;
+	mesh_data.rotation.z += 0.01f;
 	// mesh_data.scale.x += 0.002f;
 	// mesh_data.scale.y += 0.001f;
 	// mesh_data.translation.x += 0.01f;
-	mesh_data.translation.z = 3.0f; // Move the mesh away from the camera over time
+	mesh_data.translation.z = 5.0f; // Move the mesh away from the camera over time
 
 	// Create a scale, rotation and translation matrix and apply to all vertices
 	Matrix4x4 scale_matrix = matrix4x4_scale(mesh_data.scale.x, mesh_data.scale.y, mesh_data.scale.z);
@@ -67,23 +68,6 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 	int number_of_faces = triangle_count;
 	for (int i = 0; i < number_of_faces; i++) {
 		//// Rotate the vertices
-		//Vector3D v1 = triangle_renders[i].points[0];
-		//Vector3D v2 = triangle_renders[i].points[1];
-		//Vector3D v3 = triangle_renders[i].points[2];
-
-		//// Using 'manual' rotation and translation for each vertex with vector functions
-		//v1 = vector3d_rotate_x(v1, mesh_data.rotation.x);
-		//v1 = vector3d_rotate_y(v1, mesh_data.rotation.y);
-		//v1 = vector3d_rotate_z(v1, mesh_data.rotation.z);
-		//v1.z += 3; // Adjust for camera position
-		//v2 = vector3d_rotate_x(v2, mesh_data.rotation.x);
-		//v2 = vector3d_rotate_y(v2, mesh_data.rotation.y);
-		//v2 = vector3d_rotate_z(v2, mesh_data.rotation.z);
-		//v2.z += 3; // Adjust for camera position
-		//v3 = vector3d_rotate_x(v3, mesh_data.rotation.x);
-		//v3 = vector3d_rotate_y(v3, mesh_data.rotation.y);
-		//v3 = vector3d_rotate_z(v3, mesh_data.rotation.z);
-		//v3.z += 3; // Adjust for camera position
 
 		// Using matrix multiplication for transformations
 		Vector4D v1_4d = convert_from_vector3d(triangle_renders[i].points[0]);
@@ -110,8 +94,6 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 		v3_4d = matrix4x4_multiply_vector4d(translation_matrix, v3_4d);
 		v3_4d.z += 3.0f; // Adjust for camera position
 
-		//// Create an array for the transformed vertices to test back-face culling
-		//Vector3D transformed_vertices[3] = { v1, v2, v3 };
 
 		// Convert back to Vector3D and put in the transformed_vertices array for culling and projection
 		Vector3D transformed_vertices[3] = {
@@ -120,81 +102,120 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 			convert_to_vector3d(v3_4d)
 		};
 
-		if (cull_method == CULL_BACKFACE)
-		{
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-			// Check if the triangle is visible (back-face culling)
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-			//
-			// A, B, C are the triangle vertices in 3D space for clockwise position monitoring
-			Vector3D vector_a = transformed_vertices[0]; /*		A		*/
-			Vector3D vector_b = transformed_vertices[1]; /*	  /   \		*/
-			Vector3D vector_c = transformed_vertices[2]; /*	 C-----B	*/
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		// Check if the triangle is visible (back-face culling)
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		//
+		// A, B, C are the triangle vertices in 3D space for clockwise position monitoring
+		Vector3D vector_a = transformed_vertices[0]; /*		A		*/
+		Vector3D vector_b = transformed_vertices[1]; /*	  /   \		*/
+		Vector3D vector_c = transformed_vertices[2]; /*	 C-----B	*/
 
-			Vector3D vector_ab = vector3d_subtract(vector_b, vector_a); // Find the vector from A to B (B - A)
-			Vector3D vector_ac = vector3d_subtract(vector_c, vector_a); // Find the vector from A to C (C - A)
-			normalize_vector3d(&vector_ab); // Normalize vector AB
-			normalize_vector3d(&vector_ac); // Normalize vector AC
+		Vector3D vector_ab = vector3d_subtract(vector_b, vector_a); // Find the vector from A to B (B - A)
+		Vector3D vector_ac = vector3d_subtract(vector_c, vector_a); // Find the vector from A to C (C - A)
+		normalize_vector3d(&vector_ab); // Normalize vector AB
+		normalize_vector3d(&vector_ac); // Normalize vector AC
 
-			// Calculate the normal vector via the cross product of AB and AC
-			Vector3D normal_vector = vector3d_cross_product(vector_ab, vector_ac);
-			normalize_vector3d(&normal_vector); // Normalize the normal vector
+		// Calculate the normal vector via the cross product of AB and AC
+		Vector3D normal_vector = vector3d_cross_product(vector_ab, vector_ac);
+		normalize_vector3d(&normal_vector); // Normalize the normal vector
 
-			// Calculate the vector from the camera to vertex A
-			Vector3D camera_ray = vector3d_subtract(camera_pos, vector_a); // Swapping these changes the direction of the vector (culling)
+		// Calculate the vector from the camera to vertex A
+		Vector3D camera_ray = vector3d_subtract(camera_pos, vector_a); // Swapping these changes the direction of the vector (culling)
 
-			// If the dot product of the normal vector and the camera ray is less than 0, bypass drawing this triangle
+		// If the dot product of the normal vector and the camera ray is less than 0, bypass drawing this triangle
+		if (cull_method == CULL_BACKFACE) {
 			if (vector3d_dot_product(normal_vector, camera_ray) < 0) {
 				continue; // Skip this triangle as it is not visible
 			}
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		}
-
-		// Project the 3D points to 2D
-		// Vector2D projected_points[3];
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 		// Project each vertex with Vector4D
 		Vector4D projected_points[3];
 		for (int j = 0; j < 3; j++) {
-			// Original projection method
-			// Vector2D projected_point = project(transformed_vertices[j]);
 
 			// Using projection matrix for perspective divide
-			Vector4D projected_point = matrix4x4_multiply_projection(projection_matrix, convert_from_vector3d(transformed_vertices[j]));
+			projected_points[j] = matrix4x4_multiply_projection(projection_matrix, convert_from_vector3d(transformed_vertices[j]));
 
 			// Scale the projected point in the view. SCALE FIRST BEFORE TRANSLATION
-			projected_point.x *= window_width / 2.0;
-			projected_point.y *= window_height / 2.0;
+			projected_points[j].x *= window_width / 2.0;
+			projected_points[j].y *= window_height / 2.0;
 
 			// Translate the projected point to middle of the screen
-			projected_point.x += window_width / 2.0;
-			projected_point.y += window_height / 2.0;
-
-			// Draw the triangle vertices and save the projected points
-			if (render_method == RENDER_WIREFRAME_VERTEX) {
-				draw_rectangle((int)projected_point.x, (int)projected_point.y, 4, 4, 0xFFFFFF00);
-			}
-			projected_points[j] = projected_point;
+			projected_points[j].x += window_width / 2.0;
+			projected_points[j].y += window_height / 2.0;
 		}
 
-		if (render_method == RENDER_FILLED_TRIANGLE || render_method == RENDER_FILLED_TRIANGLE_WIREFRAME) {
-			// Draw the filled triangles
-			draw_filled_triangle(
-				(int)projected_points[0].x, (int)projected_points[0].y,
-				(int)projected_points[1].x, (int)projected_points[1].y,
-				(int)projected_points[2].x, (int)projected_points[2].y,
-				0xFF628141);
-		}
+		// Calculate the average depth (z-value) of the triangle for painter's algorithm
+		float average_depth = (transformed_vertices[0].z + transformed_vertices[1].z + transformed_vertices[2].z) / 3.0f;
 
-		if (render_method == RENDER_WIREFRAME || render_method == RENDER_WIREFRAME_VERTEX || render_method == RENDER_FILLED_TRIANGLE_WIREFRAME) {
-			// Draw the triangle outline (wireframe)
-			// draw_triangle(projected_points[0], projected_points[1], projected_points[2], 0xFFEBD5AB);
+		// Calculate the light intensity on the triangle via its normal and the light direction
+		light_data.intensity = vector3d_dot_product(normal_vector, light_data.direction);
 
-			draw_triangle(convert_to_vector2d(projected_points[0]), convert_to_vector2d(projected_points[1]), convert_to_vector2d(projected_points[2]), 0xFFEBD5AB);
-		}
+		// Calculate the triangle color based on light direction (angle).
+		uint32_t triangle_color = calculate_light_intensity(triangle_renders[i].color, light_data.intensity);
 
-		
+		Triangle_t projected_triangle = {
+			.points = {
+				convert_to_vector2d(projected_points[0]),
+				convert_to_vector2d(projected_points[1]),
+				convert_to_vector2d(projected_points[2])
+			},
+			.color = triangle_color,
+			.average_depth = average_depth
+		};
+
+		// Save the projected triangles to the triangles_to_render array for later sorting and rendering
+		array_push(triangles_to_render, projected_triangle);
 	}
+
+	// Sort the triangles to render by average depth (painter's algorithm)
+	int num_tiangles = array_length(triangles_to_render);
+	for (int i = 0; i < num_tiangles - 1; i++) {
+		for (int j = 0; j < num_tiangles - i - 1; j++) {
+			if (triangles_to_render[j].average_depth < triangles_to_render[j + 1].average_depth) {
+				// Swap
+				Triangle_t temp = triangles_to_render[j];
+				triangles_to_render[j] = triangles_to_render[j + 1];
+				triangles_to_render[j + 1] = temp;
+			}
+		}
+	}
+
+	// Render the sorted triangles
+	for (int i = 0; i < num_tiangles; i++) {
+		Triangle_t tri = triangles_to_render[i];
+
+		// Draw the filled triangle
+		if (render_method == RENDER_FILLED_TRIANGLE || render_method == RENDER_FILLED_TRIANGLE_WIREFRAME) {
+			// ! VARIADIC FUNCTION USAGE !
+			// Usage: •	Call with explicit color: draw_filled_triangle(x0,y0,x1,y1,x2,y2, 1, 0xFF628141);
+			//        •	Call with fallback color (white): draw_filled_triangle(x0,y0,x1,y1,x2,y2, 0);
+			draw_filled_triangle(
+				(int)tri.points[0].x, (int)tri.points[0].y,
+				(int)tri.points[1].x, (int)tri.points[1].y,
+				(int)tri.points[2].x, (int)tri.points[2].y,
+				1,
+				tri.color);
+		}
+
+		// Draw the triangle outline (wireframe)
+		if (render_method == RENDER_WIREFRAME || render_method == RENDER_WIREFRAME_VERTEX || render_method == RENDER_FILLED_TRIANGLE_WIREFRAME) {
+			draw_triangle(tri.points[0], tri.points[1], tri.points[2], 0xFFEBD5AB);
+		}
+
+		// Draw the triangle vertices
+		if (render_method == RENDER_WIREFRAME_VERTEX) {
+			for (int j = 0; j < 3; j++) {
+				draw_rectangle((int)tri.points[j].x, (int)tri.points[j].y, 4, 4, 0xFFFFFF00);
+			}
+		}
+	}
+
+	// Clear the triangles_to_render array for the next frame
+	array_free(triangles_to_render);
+	triangles_to_render = NULL; // <- important: avoid dangling pointer, reset to NULL for next frame
 
 	render_pixel_buffer();
 	clear_pixel_buffer(0xFF000000); // ARGB format

@@ -2,6 +2,7 @@
 #include "setup.h"
 
 TriangleRender* triangle_renders = NULL;
+Triangle_t* triangles_to_render = NULL;
 int triangle_count = 0;
 const float PI = 3.1415927f;
 Matrix4x4 projection_matrix = { {{0.0f}} };
@@ -19,7 +20,7 @@ void setup(void) {
 	// Create the texture that we will use to render the pixel buffer to the screen
 	texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, window_width, window_height);
 
-	load_obj_file_data("assets/cube.obj");
+	load_obj_file_data("assets/f22.obj");
 
 	// Populate the triangle mesh array with vertex information
 	triangle_count = array_length(mesh_data.faces);
@@ -34,10 +35,14 @@ void setup(void) {
 		face_vertices[1] = mesh_data.vertices[face.b - 1];
 		face_vertices[2] = mesh_data.vertices[face.c - 1];
 
+
 		// Populate the triangle render structure
 		triangle_renders[i].points[0] = face_vertices[0];
 		triangle_renders[i].points[1] = face_vertices[1];
 		triangle_renders[i].points[2] = face_vertices[2];
+
+		// Set the triangle color
+		triangle_renders[i].color = face.color;
 	}
 
 	// Initialise the perspective projection matrix
